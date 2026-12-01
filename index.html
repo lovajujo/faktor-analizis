@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Faktoranalízis</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f6f7f9;--card:#fff;--tx:#1f2937;--mut:#6b7280;--bd:#d9dde3;--ac:#2563eb}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15171b;--card:#1f2228;--tx:#e5e7eb;--mut:#9ca3af;--bd:#343841;--ac:#60a5fa}}
+:root[data-theme="dark"]{--bg:#15171b;--card:#1f2228;--tx:#e5e7eb;--mut:#9ca3af;--bd:#343841;--ac:#60a5fa}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,Segoe UI,Roboto,sans-serif}
+main{max-width:980px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:0 0 12px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:14px;margin-bottom:12px}
+.head{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+label.f{display:flex;flex-direction:column;font-size:13px;color:var(--mut);gap:4px}
+input[type=text],input[type=date],input[type=number]{padding:7px 8px;border:1px solid var(--bd);border-radius:6px;background:var(--bg);color:var(--tx);font:inherit}
+details{background:var(--card);border:1px solid var(--bd);border-radius:10px;margin-bottom:8px;overflow:hidden}
+summary{cursor:pointer;padding:11px 14px;font-weight:600;display:flex;align-items:center;gap:10px}
+summary i{width:14px;height:14px;border-radius:4px;display:inline-block}
+.sub{border-top:1px solid var(--bd);padding:8px 14px 10px}
+.sub h4{margin:0 0 6px;font-size:14px;display:flex;align-items:center;gap:8px}
+.row{display:grid;grid-template-columns:minmax(130px,1.2fr) minmax(120px,2fr) 70px auto auto;gap:10px;align-items:center;padding:6px 0}
+.row input.fn{width:100%}
+button.add{margin:0;padding:0;width:26px;height:26px;border-radius:50%;font-size:18px;line-height:1}
+button.del{margin:0;padding:0;width:26px;height:26px;border-radius:6px;background:transparent;color:var(--mut);border:1px solid var(--bd);font-size:16px}
+details.guide{padding:0}
+details.guide summary{padding:12px 14px}
+details.guide ol{margin:0;padding:0 18px 12px 34px;font-size:14px}
+details.guide li{margin:4px 0}
+.save{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.save button{margin:0;padding:8px 14px}
+select{padding:7px 8px;border:1px solid var(--bd);border-radius:6px;background:var(--bg);color:var(--tx);font:inherit}
+.pal{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#palPrev{display:flex;gap:4px}
+#palPrev i{width:18px;height:18px;border-radius:4px;display:inline-block}
+#sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}
+#sum div{border:1px solid var(--bd);border-radius:8px;padding:10px;text-align:center}
+#sum b{display:block;font-size:24px}
+#sum small{color:var(--mut)}
+.row input[type=range]{width:100%}
+.row input[type=number]{width:70px}
+.row label{font-size:13px;white-space:nowrap;display:flex;gap:5px;align-items:center}
+@media(max-width:680px){.row{grid-template-columns:1fr 70px 26px;}.row input[type=range]{grid-column:1/4}}
+button{background:var(--ac);color:#fff;border:0;border-radius:8px;padding:10px 18px;font:inherit;font-weight:600;cursor:pointer;margin:6px 0 12px}
+#chartWrap{overflow-x:auto}
+#legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;margin-top:8px}
+#legend span{display:flex;align-items:center;gap:5px}
+#legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+#ct{font-weight:600;margin-bottom:6px}
+</style>
+</head>
+<body>
+<main>
+<h1>Faktoranalízis</h1>
+<details class="card guide" open>
+  <summary>Használati útmutató</summary>
+  <ol>
+    <li>Megadhatod a sportoló nevét, sportágát és az esemény idejét.</li>
+    <li>Nyisd le a főcsoportokat (pl. Táplálkozás). Minden alpont alatt (pl. alaptáplálkozás) saját faktorokat vehetsz fel.</li>
+    <li>Írd be a faktor nevét (pl. „eső” az időjárás alatt), és állítsd be az értékét a csúszkával vagy számmal: <b>−10</b> (negatívan befolyásolt) és <b>+10</b> (pozitívan befolyásolt) között.</li>
+    <li>A <b>+</b> gombbal új faktort adhatsz az alponthoz, a <b>×</b> gombbal törölheted. Üres névnél a grafikonon az alpont neve szerepel.</li>
+    <li><b>Fejleszthető:</b> a faktor oszlopánál felkiáltójel (!) jelenik meg.</li>
+    <li>A <b>Színpalettával</b> megváltoztathatod a főcsoportok színeit.</li>
+    <li>A <b>Grafikon rajzolása</b> gombbal elkészül az oszlopdiagram és az összegzés. Csak a 0-tól eltérő faktorok jelennek meg.</li>
+    <li>A grafikon alatt PNG képként mentheted az ábrát.</li>
+  </ol>
+</details>
+<div class="card head">
+  <label class="f">Sportoló neve<input type="text" id="nev"></label>
+  <label class="f">Sportág<input type="text" id="sport"></label>
+  <label class="f">Esemény ideje<input type="date" id="ido"></label>
+</div>
+<div id="groups"></div>
+<div class="card pal"><label for="pal">Színpaletta:</label>
+  <select id="pal"></select><span id="palPrev"></span></div>
+<button id="draw">Grafikon rajzolása</button>
+<div class="card" id="out" style="display:none">
+  <div id="ct"></div>
+  <div id="chartWrap"></div>
+  <div id="legend"></div>
+  <div class="save" id="saveBar" style="display:none"><button id="savePng" type="button">Grafikon mentése (PNG)</button></div>
+  <div id="sum"></div>
+</div>
+</main>
+<script>
+const G=[
+ {n:"Környezeti faktorok",p:"#f9a8d4",d:"#be185d",i:["időjárás","pálya","szállás","infrastruktúra"]},
+ {n:"Táplálkozás",p:"#c4b5fd",d:"#5b21b6",i:["alaptáplálkozás","étrendkiegészítők","folyadékpótlás","CH-raktárak"]},
+ {n:"Egészségi állapot",p:"#93c5fd",d:"#1e3a8a",i:["betegség","sérülés","sportártalom","regeneráció"]},
+ {n:"Genetikai faktorok",p:"#5eead4",d:"#0f766e",i:["adottság","hajlam","érzék","testalkattípus","fejleszthetőség","izomrost arány","VO2max"]},
+ {n:"Fizikai faktorok",p:"#86efac",d:"#15803d",i:["koordinációs képességek","technikai készségek","kondicionális képességek","mozgásökonómia"]},
+ {n:"Pszichikai faktorok",p:"#fef08a",d:"#a16207",i:["öntudatosság","motiváció","célformálás","akaraterő","koncentráció","intelligencia","taktikai érzék","stresszkezelés","önbizalom"]},
+ {n:"Edzésterhelés",p:"#fdba74",d:"#c2410c",i:["külső terhelés","belső terhelés","mozgáskivitelezés","edzésperiodizáció"]},
+ {n:"Szociális faktorok",p:"#fca5a5",d:"#991b1b",i:["család","párkapcsolat","barátok","munkatársak","sporttársak","szurkolók","média","edző","funkcionáriusok","csapatvezetés","sportszakemberek"]}
+];
+const PAL={
+ "Pasztell":["#f9a8d4","#c4b5fd","#93c5fd","#5eead4","#86efac","#fef08a","#fdba74","#fca5a5"],
+ "Élénk":["#ec4899","#8b5cf6","#3b82f6","#14b8a6","#22c55e","#eab308","#f97316","#ef4444"],
+ "Mély":["#be185d","#5b21b6","#1d4ed8","#0f766e","#15803d","#a16207","#c2410c","#991b1b"],
+ "Szürkék":["#e5e7eb","#d1d5db","#b6bcc6","#9ca3af","#7b8494","#636b7a","#4b5563","#2b3340"]
+};
+const box=document.getElementById("groups");
+const clamp=v=>Math.max(-10,Math.min(10,Math.round(+v)||0));
+function addRow(cont,gi,sub){
+  const r=document.createElement("div");r.className="row fr";r.dataset.g=gi;r.dataset.sub=sub;
+  r.innerHTML=`<input type="text" class="fn" placeholder="Faktor neve (pl. eső)">
+    <input type="range" min="-10" max="10" value="0">
+    <input type="number" min="-10" max="10" value="0">
+    <label><input type="checkbox" class="fj"> fejleszthető</label>
+    <button class="del" title="Törlés" type="button">×</button>`;
+  const rg=r.querySelector("input[type=range]"),nb=r.querySelector("input[type=number]");
+  rg.oninput=()=>{nb.value=rg.value};
+  nb.oninput=()=>{rg.value=clamp(nb.value)};
+  nb.onchange=()=>{nb.value=clamp(nb.value);rg.value=nb.value};
+  r.querySelector(".del").onclick=()=>r.remove();
+  cont.appendChild(r);
+}
+G.forEach((g,gi)=>{
+  const d=document.createElement("details");
+  d.innerHTML=`<summary><i style="background:${g.p}"></i>${gi+1}. ${g.n}</summary>`;
+  g.i.forEach(name=>{
+    const sb=document.createElement("div");sb.className="sub";
+    sb.innerHTML=`<h4>${name} <button class="add" title="Új faktor hozzáadása" type="button">+</button></h4><div class="list"></div>`;
+    const list=sb.querySelector(".list");
+    sb.querySelector(".add").onclick=()=>addRow(list,gi,name);
+    addRow(list,gi,name);
+    d.appendChild(sb);
+  });
+  box.appendChild(d);
+});
+
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let lastSvg='',lastW=0,lastH=0,lastTitle='';
+function applyPal(){
+  const c=PAL[document.getElementById("pal").value];
+  G.forEach((g,i)=>g.p=c[i]);
+  document.querySelectorAll("summary i").forEach((e,i)=>e.style.background=c[i]);
+  document.getElementById("palPrev").innerHTML=c.map(x=>`<i style="background:${x}"></i>`).join("");
+}
+function collect(){
+  return [...document.querySelectorAll(".fr")].map(r=>{
+    const nm=r.querySelector(".fn").value.trim();
+    return {gi:+r.dataset.g,sub:r.dataset.sub,name:nm||r.dataset.sub,
+      v:clamp(r.querySelector("input[type=number]").value),fj:r.querySelector(".fj").checked};
+  });
+}
+
+const palSel=document.getElementById("pal");
+Object.keys(PAL).forEach(k=>palSel.add(new Option(k,k)));
+palSel.onchange=()=>{applyPal();if(lastSvg)drawChart(false)};
+applyPal();
+function drawChart(sc){
+  const all=collect(),bars=all.filter(s=>s.v!==0);
+  const out=document.getElementById("out");out.style.display="block";
+  const nev=document.getElementById("nev").value,sp=document.getElementById("sport").value,id=document.getElementById("ido").value;
+  document.getElementById("ct").textContent=[nev,sp,id].filter(Boolean).join(" – ")||"Faktoranalízis";
+  const W=Math.max(640,bars.length*34+90),top=30,ph=380,labH=170,H=top+ph+labH,left=50;
+  const y=v=>top+(10-v)/20*ph, bw=24, step=(W-left-20)/Math.max(bars.length,1);
+  let s=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">`;
+  for(let v=-10;v<=10;v+=2){
+    s+=`<line x1="${left}" x2="${W-10}" y1="${y(v)}" y2="${y(v)}" stroke="currentColor" stroke-opacity="${v===0?0.8:0.15}"/>`+
+       `<text x="${left-6}" y="${y(v)+4}" text-anchor="end">${v}</text>`;
+  }
+  s+=`<line x1="${left}" x2="${left}" y1="${top}" y2="${top+ph}" stroke="currentColor" stroke-opacity=".5"/>`;
+  if(!bars.length)s+=`<text x="${W/2}" y="${top+ph/2}" text-anchor="middle">Nincs 0-tól eltérő faktor.</text>`;
+  bars.forEach((b,k)=>{
+    const g=G[b.gi],cx=left+step*(k+.5),pos=b.v>0;
+    const y0=y(0),y1=y(b.v);
+    s+=`<rect x="${cx-bw/2}" y="${Math.min(y0,y1)}" width="${bw}" height="${Math.abs(y1-y0)}" fill="${g.p}" stroke="${g.p}" stroke-width="1"><title>${esc(G[b.gi].n+' / '+b.sub+' / '+b.name)}: ${b.v}</title></rect>`;
+    s+=`<text x="${cx}" y="${pos?y1-4:y1+13}" text-anchor="middle" font-size="12" font-weight="600">${b.v}</text>`;
+    if(b.fj)s+=`<text x="${cx}" y="${pos?y1-18:y1+32}" text-anchor="middle" font-size="18" font-weight="700">!</text>`;
+    s+=`<text transform="translate(${cx+4},${top+ph+10}) rotate(-90)" text-anchor="end" font-size="12">${esc(b.name)}</text>`;
+  });
+  s+=`</svg>`;
+  lastSvg=s;lastW=W;lastH=H;lastTitle=document.getElementById('ct').textContent;
+  document.getElementById("chartWrap").innerHTML=s;
+  document.getElementById("legend").innerHTML=G.map(g=>`<span><i style="background:${g.p}"></i>${g.n}</span>`).join("")+
+    `<span><b>!</b> = fejleszthető</span>`;
+  const neg=bars.filter(b=>b.v<0),pos=bars.filter(b=>b.v>0),fj=all.filter(b=>b.fj),
+    fjn=bars.filter(b=>b.fj&&b.v<0).length,fjp=bars.filter(b=>b.fj&&b.v>0).length;
+  document.getElementById("sum").innerHTML=
+    `<div><b>${pos.length}</b><small>pozitív faktor</small></div>`+
+    `<div><b>${neg.length}</b><small>negatív faktor</small></div>`+
+    `<div><b>${fj.length}</b><small>fejleszthető faktor<br>(pozitív: ${fjp}, negatív: ${fjn})</small></div>`;
+  document.getElementById("saveBar").style.display="flex";
+  if(sc)out.scrollIntoView({behavior:"smooth"});
+}
+document.getElementById("draw").onclick=()=>drawChart(true);
+
+function exportSvg(){
+  const t=lastTitle||'Faktoranalízis',W=lastW;
+  const inner=lastSvg.replace(/^<svg[^>]*>/,'').replace(/<\/svg>\s*$/,'');
+  // jelmagyarázat
+  const items=G.map(g=>({c:g.p,t:g.n})).concat([{c:null,t:'! = fejleszthető'}]);
+  let x=16,y=lastH+14,leg='';
+  items.forEach(it=>{
+    const w=(it.c?20:0)+it.t.length*7+22;
+    if(x+w>W-10&&x>16){x=16;y+=22}
+    if(it.c)leg+=`<rect x="${x}" y="${y}" width="14" height="14" rx="3" fill="${it.c}"/><text x="${x+20}" y="${y+12}">${esc(it.t)}</text>`;
+    else leg+=`<text x="${x}" y="${y+13}" font-weight="700">${esc(it.t)}</text>`;
+    x+=w;
+  });
+  const H=y+30;
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="system-ui,sans-serif" font-size="12" fill="#1f2937">`+
+    `<rect width="100%" height="100%" fill="#ffffff"/>`+
+    `<text x="${W/2}" y="18" text-anchor="middle" font-size="15" font-weight="700">${esc(t)}</text>`+
+    inner.replace(/currentColor/g,'#1f2937')+leg+`</svg>`;
+  return {svg,W,H};
+}
+function fname(ext){
+  const n=(document.getElementById('nev').value||'faktoranalizis').trim().replace(/[^\p{L}\p{N}_-]+/gu,'_');
+  return n+'_faktoranalizis.'+ext;
+}
+async function getDl(){try{return window.claude?await claude.use('downloads'):null}catch(e){return null}}
+function note(msg){const b=document.getElementById('saveBar');let n=b.querySelector('small');if(!n){n=document.createElement('small');n.style.color='var(--mut)';n.style.alignSelf='center';b.appendChild(n)}n.textContent=msg}
+function plainDownload(blob,filename){
+  const u=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(u),2000);
+}
+async function doSave(){
+  if(!lastSvg)return;
+  try{
+    const {svg,W,H}=exportSvg();
+    const img=new Image();
+    await new Promise((ok,err)=>{img.onload=ok;img.onerror=err;img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)});
+    const c=document.createElement('canvas');c.width=W*2;c.height=H*2;
+    const g=c.getContext('2d');g.scale(2,2);g.drawImage(img,0,0,W,H);
+    const blob=await new Promise(r=>c.toBlob(r,'image/png'));
+    if(!blob)throw new Error('png');
+    const dl=await getDl();
+    if(dl){await dl.save({filename:fname('png'),data:blob})}
+    else plainDownload(blob,fname('png'));
+    note('Mentve.');
+  }catch(e){if(!e||e.code!=='declined')note('A mentés nem sikerült.')}
+}
+document.getElementById('savePng').onclick=doSave;
+</script>
+</body>
+</html>
